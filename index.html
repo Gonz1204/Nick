@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nicholas Gonda · Bronxville HS Class of 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #050c18;
+      --navy2:   #091528;
+      --navy3:   #0d1f3c;
+      --blue:    #1a8cff;
+      --blue2:   #3fa3ff;
+      --gold:    #f0b429;
+      --white:   #f0f4ff;
+      --muted:   #7b8fac;
+      --card-bg: rgba(13, 31, 60, 0.55);
+      --border:  rgba(26, 140, 255, 0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--navy);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ─────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--navy); }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+    /* ── Canvas BG ─────────────────────────────── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Nav ───────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.1rem 2.5rem;
+      background: rgba(5, 12, 24, 0.0);
+      backdrop-filter: blur(0px);
+      transition: background 0.4s, backdrop-filter 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(5, 12, 24, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.25s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    /* ── HERO ──────────────────────────────────── */
+    #hero {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 1.5rem;
+      overflow: hidden;
+    }
+
+    .hero-parallax {
+      position: absolute;
+      inset: -60px;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 30%, rgba(26,140,255,0.13) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(240,180,41,0.07) 0%, transparent 60%);
+      will-change: transform;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 1.4rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.7s 0.2s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4.5rem, 13vw, 11rem);
+      line-height: 0.92;
+      letter-spacing: 0.03em;
+      background: linear-gradient(135deg, #fff 30%, var(--blue2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 0.8s 0.45s forwards;
+    }
+
+    .hero-school {
+      margin-top: 1.1rem;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.9rem, 2.2vw, 1.25rem);
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.7s 0.7s forwards;
+    }
+
+    .hero-tagline {
+      margin-top: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.7s 0.95s forwards;
+    }
+    .hero-tagline span { color: rgba(240,180,41,0.35); font-size: 1.2em; }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 1.5s forwards;
+    }
+    .hero-scroll p {
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 42px;
+      background: linear-gradient(to bottom, var(--blue), transparent);
+      animation: scrollPulse 1.8s ease-in-out infinite;
+    }
+
+    /* ── SECTION BASE ──────────────────────────── */
+    section { position: relative; z-index: 1; }
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    .section-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 0.8rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      line-height: 1;
+      letter-spacing: 0.03em;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+
+    .section-rule {
+      width: 52px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), transparent);
+      border-radius: 2px;
+      margin-bottom: 2.8rem;
+    }
+
+    /* ── GLASS CARD ────────────────────────────── */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 2.2rem 2rem;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .glass-card:hover {
+      border-color: rgba(26,140,255,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(26,140,255,0.12);
+    }
+
+    /* ── ACADEMICS ─────────────────────────────── */
+    #academics { background: linear-gradient(180deg, var(--navy) 0%, var(--navy2) 100%); }
+
+    .academics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .acad-card { position: relative; overflow: hidden; }
+    .acad-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--gold));
+      border-radius: 16px 16px 0 0;
+    }
+
+    .acad-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .acad-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+    }
+
+    .acad-badge {
+      display: inline-block;
+      background: rgba(26,140,255,0.15);
+      border: 1px solid rgba(26,140,255,0.3);
+      color: var(--blue2);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.7rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+
+    .acad-stat {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      line-height: 1;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+
+    .acad-stat-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    .acad-desc {
+      margin-top: 1.1rem;
+      color: rgba(240,244,255,0.72);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    /* ── ATHLETICS ─────────────────────────────── */
+    #athletics { background: var(--navy2); }
+
+    .athletics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .sport-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .sport-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      z-index: 0;
+    }
+    .sport-bg-soccer {
+      background:
+        radial-gradient(ellipse at 70% 20%, rgba(26,140,255,0.22) 0%, transparent 55%),
+        linear-gradient(160deg, rgba(9,21,40,0.6) 0%, rgba(5,12,24,0.95) 100%);
+    }
+    .sport-bg-track {
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(240,180,41,0.22) 0%, transparent 55%),
+        linear-gradient(160deg, rgba(9,21,40,0.6) 0%, rgba(5,12,24,0.95) 100%);
+    }
+
+    .sport-hex {
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      font-size: 4.5rem;
+      opacity: 0.12;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .sport-content { position: relative; z-index: 1; padding: 2rem; }
+
+    .sport-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 99px;
+      margin-bottom: 1.2rem;
+    }
+    .tag-soccer {
+      background: rgba(26,140,255,0.18);
+      border: 1px solid rgba(26,140,255,0.35);
+      color: var(--blue2);
+    }
+    .tag-track {
+      background: rgba(240,180,41,0.18);
+      border: 1px solid rgba(240,180,41,0.35);
+      color: var(--gold);
+    }
+
+    .sport-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.6rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .sport-honor {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.8rem;
+    }
+    .honor-blue { color: var(--blue); }
+    .honor-gold { color: var(--gold); }
+
+    .sport-desc {
+      font-size: 0.85rem;
+      color: rgba(240,244,255,0.65);
+      line-height: 1.6;
+    }
+
+    .sport-divider {
+      width: 40px;
+      height: 2px;
+      margin: 0.8rem 0;
+      border-radius: 2px;
+    }
+    .divider-blue { background: var(--blue); }
+    .divider-gold { background: var(--gold); }
+
+    /* ── ABOUT ─────────────────────────────────── */
+    #about { background: linear-gradient(180deg, var(--navy2) 0%, var(--navy) 100%); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.2rem;
+      backdrop-filter: blur(18px);
+      text-align: center;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .stat-box:hover {
+      border-color: rgba(26,140,255,0.4);
+      transform: scale(1.02);
+    }
+    .stat-box.gold-box { border-color: rgba(240,180,41,0.2); }
+    .stat-box.gold-box:hover { border-color: rgba(240,180,41,0.45); }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.6rem;
+      line-height: 1;
+      letter-spacing: 0.03em;
+    }
+    .stat-num.blue { color: var(--blue); }
+    .stat-num.gold { color: var(--gold); }
+
+    .stat-lbl {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .about-text p {
+      color: rgba(240,244,255,0.78);
+      font-size: 0.97rem;
+      line-height: 1.78;
+      margin-bottom: 1.2rem;
+    }
+    .about-text p:last-child { margin-bottom: 0; }
+
+    .about-text strong { color: var(--white); font-weight: 600; }
+    .highlight-blue { color: var(--blue2); font-weight: 600; }
+    .highlight-gold { color: var(--gold); font-weight: 600; }
+
+    /* ── FOOTER ────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      background: var(--navy);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2.8rem 2rem;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.1em;
+      background: linear-gradient(135deg, var(--blue), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-text {
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .footer-text span { color: var(--blue); margin: 0 0.4rem; }
+
+    /* ── SCROLL ANIMATIONS ─────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.from-left  { transform: translateX(-40px); }
+    .reveal.from-right { transform: translateX(40px); }
+    .reveal.visible {
+      opacity: 1;
+      transform: translate(0);
+    }
+
+    .stagger-1 { transition-delay: 0.0s; }
+    .stagger-2 { transition-delay: 0.12s; }
+    .stagger-3 { transition-delay: 0.24s; }
+    .stagger-4 { transition-delay: 0.36s; }
+
+    /* ── KEYFRAMES ─────────────────────────────── */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; }
+      50%       { opacity: 1; }
+    }
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ── RESPONSIVE ────────────────────────────── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.4rem; }
+      .nav-links { gap: 1.2rem; }
+      .nav-links a { font-size: 0.7rem; }
+      .section-inner { padding: 4rem 1.4rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .about-stats { order: 2; }
+      .about-text  { order: 1; }
+    }
+
+    @media (max-width: 540px) {
+      .nav-links { display: none; }
+      .hero-tagline { flex-direction: column; gap: 0.3rem; }
+      .hero-tagline span { display: none; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Particle canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Nav -->
+  <nav id="main-nav">
+    <a href="#hero" class="nav-logo">NG · 26</a>
+    <ul class="nav-links">
+      <li><a href="#academics">Academics</a></li>
+      <li><a href="#athletics">Athletics</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- ─── HERO ──────────────────────────────────── -->
+  <section id="hero">
+    <div class="hero-parallax" id="hero-parallax"></div>
+
+    <p class="hero-eyebrow">Bronxville High School · Class of 2026</p>
+    <h1 class="hero-name">Nicholas<br>Gonda</h1>
+    <p class="hero-school">Bronxville, New York</p>
+    <div class="hero-tagline">
+      Scholar <span>·</span> Athlete <span>·</span> Leader
+    </div>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <p>Scroll</p>
+    </div>
+  </section>
+
+  <!-- ─── ACADEMICS ─────────────────────────────── -->
+  <section id="academics">
+    <div class="section-inner">
+      <p class="section-label reveal">Academic Excellence</p>
+      <h2 class="section-title reveal">Academics</h2>
+      <div class="section-rule reveal"></div>
+
+      <div class="academics-grid">
+
+        <!-- National Merit -->
+        <div class="glass-card acad-card reveal stagger-1">
+          <span class="acad-icon">🏅</span>
+          <p class="acad-badge">National Recognition</p>
+          <h3 class="acad-title">National Merit<br>Commended Scholar</h3>
+          <div class="acad-stat">Top 50K</div>
+          <p class="acad-stat-label">of 1.3 Million+ students nationally</p>
+          <p class="acad-desc">
+            Recognized by the National Merit Scholarship Corporation for an exceptional
+            PSAT/NMSQT score — placing Nick among the top 50,000 students across the
+            entire United States. A testament to intellectual rigor and academic discipline.
+          </p>
+        </div>
+
+        <!-- National History Day -->
+        <div class="glass-card acad-card reveal stagger-2">
+          <span class="acad-icon">📜</span>
+          <p class="acad-badge">State-Level Competition</p>
+          <h3 class="acad-title">National History Day<br>State Appearance</h3>
+          <div class="acad-stat">2<span style="font-size:1.8rem">nd</span></div>
+          <p class="acad-stat-label">Regional finish · State qualifier</p>
+          <p class="acad-desc">
+            As a member of a 5-person group project, Nick earned a 2nd-place regional
+            finish and advanced to compete at the New York State level in National History
+            Day — one of the nation's most prestigious academic research competitions.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ATHLETICS ─────────────────────────────── -->
+  <section id="athletics">
+    <div class="section-inner">
+      <p class="section-label reveal">Athletic Achievement</p>
+      <h2 class="section-title reveal">Athletics</h2>
+      <div class="section-rule reveal"></div>
+
+      <div class="athletics-grid">
+
+        <!-- Soccer -->
+        <div class="glass-card sport-card reveal stagger-1">
+          <div class="sport-bg sport-bg-soccer"></div>
+          <div class="sport-hex">⚽</div>
+          <div class="sport-content">
+            <span class="sport-tag tag-soccer">Fall 2025</span>
+            <h3 class="sport-name">Soccer</h3>
+            <div class="sport-divider divider-blue"></div>
+            <p class="sport-honor honor-blue">NYSSWA All-State</p>
+            <p class="sport-desc">
+              Earned <strong>NYSSWA All-State</strong> recognition — one of the highest
+              individual honors bestowed in New York State high school athletics.
+              Senior captain of the Bronxville Broncos Varsity Boys Soccer program,
+              leading his teammates both on and off the pitch.
+            </p>
+          </div>
+        </div>
+
+        <!-- Track & Field -->
+        <div class="glass-card sport-card reveal stagger-2">
+          <div class="sport-bg sport-bg-track"></div>
+          <div class="sport-hex">🏃</div>
+          <div class="sport-content">
+            <span class="sport-tag tag-track">Spring 2025</span>
+            <h3 class="sport-name">Track &amp;<br>Field</h3>
+            <div class="sport-divider divider-gold"></div>
+            <p class="sport-honor honor-gold">All-League Honoree</p>
+            <p class="sport-desc">
+              Selected as an <strong>All-League honoree</strong> in Track &amp; Field,
+              demonstrating elite competitive performance across multiple events.
+              A multi-sport standout who brings the same commitment and work ethic
+              to the track that he does to every endeavor.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ABOUT ─────────────────────────────────── -->
+  <section id="about">
+    <div class="section-inner">
+      <p class="section-label reveal">Profile</p>
+      <h2 class="section-title reveal">About Nick</h2>
+      <div class="section-rule reveal"></div>
+
+      <div class="about-grid">
+
+        <div class="about-stats reveal from-left">
+          <div class="stat-box">
+            <div class="stat-num blue">#14</div>
+            <div class="stat-lbl">in New York State</div>
+          </div>
+          <div class="stat-box gold-box">
+            <div class="stat-num gold">#141</div>
+            <div class="stat-lbl">Nationally Ranked</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num blue">2026</div>
+            <div class="stat-lbl">Class Year</div>
+          </div>
+          <div class="stat-box gold-box">
+            <div class="stat-num gold">4+</div>
+            <div class="stat-lbl">Major Honors</div>
+          </div>
+        </div>
+
+        <div class="about-text reveal from-right">
+          <p>
+            <strong>Nicholas Gonda</strong> is a senior at
+            <span class="highlight-blue">Bronxville High School</span> — ranked
+            <span class="highlight-gold">#14 in New York State</span> and
+            <span class="highlight-gold">#141 nationally</span> — where the standard
+            for academic and athletic excellence is exceptionally high.
+          </p>
+          <p>
+            Nick has met and exceeded that standard at every turn. A
+            <span class="highlight-blue">National Merit Commended Scholar</span>,
+            a <span class="highlight-gold">NYSSWA All-State soccer player</span>,
+            a state-qualifying history scholar, and an All-League track athlete —
+            his accomplishments span the full spectrum of what it means to be a
+            student-athlete.
+          </p>
+          <p>
+            As a <strong>senior captain</strong> of the Bronxville Broncos, Nick
+            has shown the kind of leadership that elevates a team. He exemplifies the
+            school's dual commitment to intellectual curiosity and competitive drive,
+            making him one of the most decorated all-around students in the
+            <span class="highlight-blue">BHS Class of 2026</span>.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─────────────────────────────────── -->
+  <footer>
+    <div class="footer-logo">Nicholas Gonda</div>
+    <p class="footer-text">
+      Bronxville High School
+      <span>·</span>
+      Class of 2026
+      <span>·</span>
+      Go Broncos
+    </p>
+  </footer>
+
+  <script>
+    /* ── Particle Canvas ──────────────────────── */
+    (function () {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', () => { resize(); init(); });
+
+      const COLORS = ['rgba(26,140,255,', 'rgba(63,163,255,', 'rgba(240,180,41,'];
+
+      class Particle {
+        constructor() { this.reset(true); }
+        reset(init) {
+          this.x  = Math.random() * W;
+          this.y  = init ? Math.random() * H : H + 10;
+          this.r  = Math.random() * 1.2 + 0.3;
+          this.vy = -(Math.random() * 0.35 + 0.08);
+          this.vx = (Math.random() - 0.5) * 0.12;
+          this.a  = Math.random() * 0.45 + 0.1;
+          this.c  = COLORS[Math.floor(Math.random() * COLORS.length)];
+        }
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          if (this.y < -10) this.reset(false);
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+          ctx.fillStyle = this.c + this.a + ')';
+          ctx.fill();
+        }
+      }
+
+      function init() {
+        particles = Array.from({ length: 120 }, () => new Particle());
+      }
+      init();
+
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    /* ── Nav scroll class ─────────────────────── */
+    const nav = document.getElementById('main-nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    /* ── Hero parallax ────────────────────────── */
+    const parallax = document.getElementById('hero-parallax');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      parallax.style.transform = `translateY(${y * 0.35}px)`;
+    }, { passive: true });
+
+    /* ── Intersection Observer (reveal) ──────── */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* ── Smooth anchor scroll ─────────────────── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+</body>
+</html>
